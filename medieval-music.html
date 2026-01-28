@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medieval Pixel Music 🏰</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 50%, #16213e 100%);
+            font-family: 'Press Start 2P', cursive;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        .container {
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0 #000;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 3px 3px 0 #000, 0 0 10px #4a90e2; }
+            to { text-shadow: 3px 3px 0 #000, 0 0 20px #4a90e2, 0 0 30px #4a90e2; }
+        }
+        
+        .subtitle {
+            font-size: 10px;
+            margin-bottom: 30px;
+            color: #a8dadc;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: linear-gradient(180deg, #457b9d 0%, #1d3557 100%);
+            border: 4px solid #000;
+            color: #fff;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            padding: 15px 30px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #000;
+            transition: all 0.1s;
+            position: relative;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        button:hover {
+            background: linear-gradient(180deg, #5a9bc4 0%, #2d4a6e 100%);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #000;
+        }
+        
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #000;
+        }
+        
+        button.playing {
+            background: linear-gradient(180deg, #2a9d8f 0%, #1a5f4a 100%);
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .visualizer {
+            width: 600px;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 4px solid #000;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 4px 4px 0 #000;
+            margin: 0 auto 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+        
+        .info {
+            background: rgba(0, 0, 0, 0.7);
+            border: 4px solid #000;
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 8px;
+            line-height: 1.6;
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        .castle {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 100px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            box-shadow: 0 0 4px white;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .visualizer { width: 90vw; height: 200px; }
+            h1 { font-size: 16px; }
+            button { font-size: 10px; padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="castle">🏰</div>
+    
+    <div class="container">
+        <h1>⚔️ Medieval Quest ⚔️</h1>
+        <p class="subtitle">~ Pixel Art Adventure Music ~</p>
+        
+        <div class="visualizer">
+            <canvas id="visualizer"></canvas>
+        </div>
+        
+        <div class="controls">
+            <button id="playBtn">▶️ PLAY</button>
+            <button id="stopBtn">⏹️ STOP</button>
+            <button id="loopBtn">🔄 LOOP: ON</button>
+        </div>
+        
+        <div class="info">
+            🎵 MUSICA ORIGINAL MEDIEVAL 8-BIT<br>
+            🏰 Tema nostalgico de RPG pixel art<br>
+            ⚔️ Perfeito para jogos de aventura medieval<br>
+            ✨ Criado com Tone.js
+        </div>
+    </div>
+
+    <script>
+        // Create stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 50; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Visualizer setup
+        const canvas = document.getElementById('visualizer');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 300;
+
+        let bars = [];
+        for (let i = 0; i < 32; i++) {
+            bars.push({ height: 0, target: 0 });
+        }
+
+        function drawVisualizer() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const barWidth = canvas.width / bars.length;
+            
+            bars.forEach((bar, i) => {
+                bar.height += (bar.target - bar.height) * 0.2;
+                
+                const gradient = ctx.createLinearGradient(0, canvas.height, 0, canvas.height - bar.height);
+                gradient.addColorStop(0, '#4a90e2');
+                gradient.addColorStop(0.5, '#2a9d8f');
+                gradient.addColorStop(1, '#e63946');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(i * barWidth, canvas.height - bar.height, barWidth - 2, bar.height);
+                
+                // Pixel border
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(i * barWidth, canvas.height - bar.height, barWidth - 2, bar.height);
+            });
+            
+            requestAnimationFrame(drawVisualizer);
+        }
+        drawVisualizer();
+
+        // Medieval Music Composition
+        const synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'square' },
+            envelope: { attack: 0.02, decay: 0.1, sustain: 0.3, release: 0.5 }
+        }).toDestination();
+
+        const bass = new Tone.MonoSynth({
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.2, sustain: 0.4, release: 0.5 }
+        }).toDestination();
+
+        const lead = new Tone.MonoSynth({
+            oscillator: { type: 'pulse' },
+            envelope: { attack: 0.005, decay: 0.05, sustain: 0.2, release: 0.3 }
+        }).toDestination();
+
+        synth.volume.value = -8;
+        bass.volume.value = -12;
+        lead.volume.value = -10;
+
+        // Medieval melody (nostalgic 8-bit RPG style)
+        const melodyPart = new Tone.Part((time, note) => {
+            synth.triggerAttackRelease(note.pitch, note.duration, time);
+            Tone.Draw.schedule(() => {
+                bars[Math.floor(Math.random() * bars.length)].target = Math.random() * 250 + 50;
+            }, time);
+        }, [
+            // Main theme - mysterious and nostalgic
+            { time: '0:0', pitch: 'E4', duration: '4n' },
+            { time: '0:1', pitch: 'G4', duration: '4n' },
+            { time: '0:2', pitch: 'A4', duration: '4n' },
+            { time: '0:3', pitch: 'B4', duration: '4n' },
+            
+            { time: '1:0', pitch: 'D5', duration: '4n' },
+            { time: '1:1', pitch: 'C5', duration: '4n' },
+            { time: '1:2', pitch: 'B4', duration: '4n' },
+            { time: '1:3', pitch: 'A4', duration: '4n' },
+            
+            { time: '2:0', pitch: 'G4', duration: '4n' },
+            { time: '2:1', pitch: 'A4', duration: '4n' },
+            { time: '2:2', pitch: 'B4', duration: '4n' },
+            { time: '2:3', pitch: 'C5', duration: '4n' },
+            
+            { time: '3:0', pitch: 'B4', duration: '4n' },
+            { time: '3:1', pitch: 'A4', duration: '4n' },
+            { time: '3:2', pitch: 'G4', duration: '4n' },
+            { time: '3:3', pitch: 'E4', duration: '2n' },
+            
+            // Variation
+            { time: '4:0', pitch: 'D4', duration: '4n' },
+            { time: '4:1', pitch: 'E4', duration: '4n' },
+            { time: '4:2', pitch: 'G4', duration: '4n' },
+            { time: '4:3', pitch: 'A4', duration: '4n' },
+            
+            { time: '5:0', pitch: 'B4', duration: '4n' },
+            { time: '5:1', pitch: 'D5', duration: '4n' },
+            { time: '5:2', pitch: 'E5', duration: '4n' },
+            { time: '5:3', pitch: 'D5', duration: '4n' },
+            
+            { time: '6:0', pitch: 'C5', duration: '4n' },
+            { time: '6:1', pitch: 'B4', duration: '4n' },
+            { time: '6:2', pitch: 'A4', duration: '4n' },
+            { time: '6:3', pitch: 'G4', duration: '4n' },
+            
+            { time: '7:0', pitch: 'E4', duration: '2n' },
+            { time: '7:2', pitch: 'E4', duration: '2n' },
+        ]);
+
+        // Bass line (medieval harmony)
+        const bassPart = new Tone.Part((time, note) => {
+            bass.triggerAttackRelease(note.pitch, note.duration, time);
+        }, [
+            { time: '0:0', pitch: 'E2', duration: '2n' },
+            { time: '1:0', pitch: 'D2', duration: '2n' },
+            { time: '2:0', pitch: 'G2', duration: '2n' },
+            { time: '3:0', pitch: 'E2', duration: '2n' },
+            
+            { time: '4:0', pitch: 'D2', duration: '2n' },
+            { time: '5:0', pitch: 'B1', duration: '2n' },
+            { time: '6:0', pitch: 'C2', duration: '2n' },
+            { time: '7:0', pitch: 'E2', duration: '2n' },
+        ]);
+
+        // Lead arpeggio (magic sparkle effect)
+        const leadPart = new Tone.Part((time, note) => {
+            lead.triggerAttackRelease(note.pitch, '16n', time);
+        }, [
+            { time: '0:0', pitch: 'B5' },
+            { time: '0:0.5', pitch: 'E6' },
+            { time: '0:1', pitch: 'G5' },
+            { time: '0:1.5', pitch: 'B5' },
+            
+            { time: '2:0', pitch: 'A5' },
+            { time: '2:0.5', pitch: 'D6' },
+            { time: '2:1', pitch: 'A5' },
+            { time: '2:1.5', pitch: 'D6' },
+            
+            { time: '4:0', pitch: 'G5' },
+            { time: '4:0.5', pitch: 'B5' },
+            { time: '4:1', pitch: 'D6' },
+            { time: '4:1.5', pitch: 'G6' },
+            
+            { time: '6:0', pitch: 'E6' },
+            { time: '6:0.5', pitch: 'B5' },
+            { time: '6:1', pitch: 'E6' },
+            { time: '6:1.5', pitch: 'G6' },
+        ]);
+
+        melodyPart.loop = true;
+        melodyPart.loopEnd = '8m';
+        bassPart.loop = true;
+        bassPart.loopEnd = '8m';
+        leadPart.loop = true;
+        leadPart.loopEnd = '8m';
+
+        Tone.Transport.bpm.value = 120;
+
+        let isPlaying = false;
+        let loopEnabled = true;
+
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const loopBtn = document.getElementById('loopBtn');
+
+        playBtn.addEventListener('click', async () => {
+            await Tone.start();
+            
+            if (!isPlaying) {
+                melodyPart.start(0);
+                bassPart.start(0);
+                leadPart.start(0);
+                Tone.Transport.start();
+                isPlaying = true;
+                playBtn.classList.add('playing');
+                playBtn.textContent = '⏸️ PAUSE';
+            } else {
+                Tone.Transport.pause();
+                isPlaying = false;
+                playBtn.classList.remove('playing');
+                playBtn.textContent = '▶️ PLAY';
+            }
+        });
+
+        stopBtn.addEventListener('click', () => {
+            Tone.Transport.stop();
+            melodyPart.stop();
+            bassPart.stop();
+            leadPart.stop();
+            isPlaying = false;
+            playBtn.classList.remove('playing');
+            playBtn.textContent = '▶️ PLAY';
+            
+            bars.forEach(bar => bar.target = 0);
+        });
+
+        loopBtn.addEventListener('click', () => {
+            loopEnabled = !loopEnabled;
+            melodyPart.loop = loopEnabled;
+            bassPart.loop = loopEnabled;
+            leadPart.loop = loopEnabled;
+            loopBtn.textContent = loopEnabled ? '🔄 LOOP: ON' : '🔄 LOOP: OFF';
+        });
+    </script>
+</body>
+</html>

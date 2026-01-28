@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft-Style Sounds 🧟</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 50%, #6B8E23 100%);
+            font-family: 'Courier New', monospace;
+            color: #2d2d2d;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            color: #fff;
+            text-shadow: 3px 3px 0 #000;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .section {
+            background: rgba(139, 90, 43, 0.9);
+            border: 4px solid #000;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 4px 4px 0 #000;
+        }
+        
+        .section h2 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 18px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        button {
+            background: linear-gradient(180deg, #5cb85c 0%, #449d44 100%);
+            border: 3px solid #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 15px 10px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 #000;
+            transition: all 0.1s;
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        button:hover {
+            background: linear-gradient(180deg, #6cc56c 0%, #55ad55 100%);
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 #000;
+        }
+        
+        button:active {
+            transform: translate(1px, 1px);
+            box-shadow: 2px 2px 0 #000;
+        }
+        
+        .zombie {
+            background: linear-gradient(180deg, #4a7c59 0%, #2d4a36 100%);
+        }
+        
+        .music {
+            background: linear-gradient(180deg, #5dade2 0%, #3498db 100%);
+        }
+        
+        .danger {
+            background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .playing {
+            animation: pulse 0.5s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 3px 3px 0 #000;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .visualizer {
+            background: rgba(0, 0, 0, 0.3);
+            border: 3px solid #000;
+            height: 100px;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bar {
+            position: absolute;
+            bottom: 0;
+            width: 8px;
+            background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
+            border: 1px solid #000;
+            transition: height 0.1s;
+        }
+        
+        .info {
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #000;
+            padding: 15px;
+            margin-top: 20px;
+            color: #fff;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .pixel-art {
+            text-align: center;
+            font-size: 40px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧟 MINECRAFT-STYLE SOUNDS 🎵</h1>
+        <p class="subtitle">Sons e músicas inspirados no estilo Minecraft</p>
+        
+        <div class="section">
+            <h2>🧟 SONS DE ZUMBI</h2>
+            <div class="buttons">
+                <button class="zombie" onclick="playZombieGroan()">GEMIDO</button>
+                <button class="zombie" onclick="playZombieHurt()">MACHUCADO</button>
+                <button class="zombie" onclick="playZombieDeath()">MORTE</button>
+                <button class="zombie" onclick="playZombieAmbient()">AMBIENTE</button>
+            </div>
+            <div class="visualizer" id="zombieViz"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🎵 MÚSICA AMBIENTE (Estilo C418)</h2>
+            <div class="buttons">
+                <button class="music" id="calmBtn" onclick="playCalm()">▶️ CALM</button>
+                <button class="music" id="caveBtn" onclick="playCave()">▶️ CAVE</button>
+                <button class="music" onclick="stopMusic()">⏹️ PARAR</button>
+            </div>
+            <div class="visualizer" id="musicViz"></div>
+        </div>
+        
+        <div class="section">
+            <h2>⚔️ SONS EXTRAS</h2>
+            <div class="buttons">
+                <button onclick="playBlockBreak()">QUEBRAR BLOCO</button>
+                <button onclick="playBlockPlace()">COLOCAR BLOCO</button>
+                <button onclick="playOrb()">XP ORB</button>
+                <button class="danger" onclick="playExplosion()">💥 EXPLOSÃO</button>
+            </div>
+        </div>
+        
+        <div class="pixel-art">
+            🧟 ⛏️ 🗡️ 💎
+        </div>
+        
+        <div class="info">
+            ⚠️ NOTA: Estes são sons INSPIRADOS no estilo Minecraft, criados originalmente com Tone.js.<br>
+            Não são os sons oficiais do jogo.<br><br>
+            🎮 Sons sintetizados que imitam o estilo dos efeitos sonoros do Minecraft<br>
+            🎵 Música ambiente no estilo minimalista/ambient do C418<br>
+            💚 100% código aberto e utilizável em projetos
+        </div>
+    </div>
+
+    <script>
+        // Setup visualizers
+        const zombieViz = document.getElementById('zombieViz');
+        const musicViz = document.getElementById('musicViz');
+        
+        for (let i = 0; i < 50; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.left = (i * 16) + 'px';
+            zombieViz.appendChild(bar);
+            
+            const bar2 = bar.cloneNode();
+            musicViz.appendChild(bar2);
+        }
+        
+        function animateViz(container, duration) {
+            const bars = container.querySelectorAll('.bar');
+            let elapsed = 0;
+            const interval = setInterval(() => {
+                bars.forEach(bar => {
+                    bar.style.height = Math.random() * 80 + 'px';
+                });
+                elapsed += 50;
+                if (elapsed >= duration) {
+                    clearInterval(interval);
+                    bars.forEach(bar => bar.style.height = '0px');
+                }
+            }, 50);
+        }
+
+        // Audio setup
+        const noiseSynth = new Tone.NoiseSynth({
+            noise: { type: 'brown' },
+            envelope: { attack: 0.1, decay: 0.3, sustain: 0.5, release: 0.5 }
+        }).toDestination();
+
+        const synth = new Tone.MonoSynth({
+            oscillator: { type: 'sawtooth' },
+            envelope: { attack: 0.1, decay: 0.3, sustain: 0.3, release: 0.5 }
+        }).toDestination();
+
+        const polySynth = new Tone.PolySynth(Tone.Synth).toDestination();
+        polySynth.volume.value = -10;
+
+        // ZOMBIE SOUNDS (inspired by Minecraft)
+        function playZombieGroan() {
+            animateViz(zombieViz, 1000);
+            
+            // Low groan sound
+            synth.volume.value = -5;
+            synth.triggerAttackRelease('C2', '0.5');
+            
+            setTimeout(() => {
+                synth.triggerAttackRelease('G1', '0.3');
+            }, 200);
+            
+            // Add some noise for texture
+            noiseSynth.volume.value = -15;
+            noiseSynth.triggerAttackRelease('0.8');
+        }
+
+        function playZombieHurt() {
+            animateViz(zombieViz, 500);
+            
+            synth.volume.value = -3;
+            synth.triggerAttackRelease('E2', '0.2');
+            
+            setTimeout(() => {
+                synth.triggerAttackRelease('D2', '0.15');
+            }, 100);
+        }
+
+        function playZombieDeath() {
+            animateViz(zombieViz, 1500);
+            
+            synth.volume.value = -5;
+            const notes = ['G2', 'F2', 'E2', 'D2', 'C2'];
+            notes.forEach((note, i) => {
+                setTimeout(() => {
+                    synth.triggerAttackRelease(note, '0.2');
+                }, i * 150);
+            });
+            
+            noiseSynth.volume.value = -10;
+            noiseSynth.triggerAttackRelease('1.0');
+        }
+
+        function playZombieAmbient() {
+            animateViz(zombieViz, 2000);
+            
+            synth.volume.value = -8;
+            const ambientNotes = ['C2', 'G1', 'E2', 'C2'];
+            ambientNotes.forEach((note, i) => {
+                setTimeout(() => {
+                    synth.triggerAttackRelease(note, '0.4');
+                }, i * 400);
+            });
+        }
+
+        // AMBIENT MUSIC (C418 style - calm, minimalist)
+        let musicPlaying = false;
+        let musicPart = null;
+
+        function playCalm() {
+            stopMusic();
+            
+            const calmBtn = document.getElementById('calmBtn');
+            calmBtn.classList.add('playing');
+            musicPlaying = true;
+            
+            // Calm, peaceful melody (inspired by Minecraft's ambient tracks)
+            musicPart = new Tone.Part((time, note) => {
+                polySynth.triggerAttackRelease(note.pitch, note.duration, time);
+                
+                Tone.Draw.schedule(() => {
+                    const bars = musicViz.querySelectorAll('.bar');
+                    bars.forEach(bar => {
+                        bar.style.height = Math.random() * 60 + 'px';
+                    });
+                }, time);
+            }, [
+                { time: '0:0', pitch: ['C4', 'E4', 'G4'], duration: '2n' },
+                { time: '0:2', pitch: ['D4', 'F4', 'A4'], duration: '2n' },
+                { time: '1:0', pitch: ['E4', 'G4', 'B4'], duration: '2n' },
+                { time: '1:2', pitch: ['C4', 'E4', 'G4'], duration: '2n' },
+                
+                { time: '2:0', pitch: ['A3', 'C4', 'E4'], duration: '2n' },
+                { time: '2:2', pitch: ['G3', 'B3', 'D4'], duration: '2n' },
+                { time: '3:0', pitch: ['F3', 'A3', 'C4'], duration: '2n' },
+                { time: '3:2', pitch: ['C4', 'E4', 'G4'], duration: '1n' },
+            ]);
+            
+            musicPart.loop = true;
+            musicPart.loopEnd = '4m';
+            musicPart.start(0);
+            Tone.Transport.start();
+        }
+
+        function playCave() {
+            stopMusic();
+            
+            const caveBtn = document.getElementById('caveBtn');
+            caveBtn.classList.add('playing');
+            musicPlaying = true;
+            
+            // Dark, eerie cave ambience
+            musicPart = new Tone.Part((time, note) => {
+                polySynth.triggerAttackRelease(note.pitch, note.duration, time);
+                
+                Tone.Draw.schedule(() => {
+                    const bars = musicViz.querySelectorAll('.bar');
+                    bars.forEach(bar => {
+                        bar.style.height = Math.random() * 40 + 'px';
+                    });
+                }, time);
+            }, [
+                { time: '0:0', pitch: ['C3', 'Eb3', 'G3'], duration: '1n' },
+                { time: '1:0', pitch: ['Ab2', 'C3', 'Eb3'], duration: '1n' },
+                { time: '2:0', pitch: ['Bb2', 'D3', 'F3'], duration: '1n' },
+                { time: '3:0', pitch: ['G2', 'Bb2', 'D3'], duration: '1n' },
+                
+                { time: '4:0', pitch: ['C3', 'Eb3'], duration: '2n' },
+                { time: '5:0', pitch: ['Ab2', 'Eb3'], duration: '2n' },
+                { time: '6:0', pitch: ['G2', 'D3'], duration: '2n' },
+                { time: '7:0', pitch: ['C3', 'G3'], duration: '1n' },
+            ]);
+            
+            musicPart.loop = true;
+            musicPart.loopEnd = '8m';
+            musicPart.start(0);
+            Tone.Transport.bpm.value = 60;
+            Tone.Transport.start();
+        }
+
+        function stopMusic() {
+            if (musicPart) {
+                musicPart.stop();
+                musicPart.dispose();
+                musicPart = null;
+            }
+            Tone.Transport.stop();
+            
+            document.getElementById('calmBtn').classList.remove('playing');
+            document.getElementById('caveBtn').classList.remove('playing');
+            
+            const bars = musicViz.querySelectorAll('.bar');
+            bars.forEach(bar => bar.style.height = '0px');
+            
+            musicPlaying = false;
+        }
+
+        // EXTRA SOUNDS
+        function playBlockBreak() {
+            const breakSynth = new Tone.NoiseSynth({
+                noise: { type: 'white' },
+                envelope: { attack: 0.001, decay: 0.1, sustain: 0, release: 0.1 }
+            }).toDestination();
+            
+            breakSynth.volume.value = -10;
+            breakSynth.triggerAttackRelease('0.15');
+            
+            setTimeout(() => breakSynth.dispose(), 200);
+        }
+
+        function playBlockPlace() {
+            const placeSynth = new Tone.MembraneSynth({
+                pitchDecay: 0.05,
+                octaves: 2,
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.001, decay: 0.1, sustain: 0, release: 0.1 }
+            }).toDestination();
+            
+            placeSynth.volume.value = -8;
+            placeSynth.triggerAttackRelease('C3', '0.1');
+            
+            setTimeout(() => placeSynth.dispose(), 200);
+        }
+
+        function playOrb() {
+            const orbSynth = new Tone.Synth({
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.2 }
+            }).toDestination();
+            
+            orbSynth.volume.value = -8;
+            orbSynth.triggerAttackRelease('E5', '0.2');
+            
+            setTimeout(() => {
+                orbSynth.triggerAttackRelease('G5', '0.1');
+            }, 100);
+            
+            setTimeout(() => orbSynth.dispose(), 400);
+        }
+
+        function playExplosion() {
+            const expSynth = new Tone.NoiseSynth({
+                noise: { type: 'brown' },
+                envelope: { attack: 0.001, decay: 0.3, sustain: 0.1, release: 0.4 }
+            }).toDestination();
+            
+            expSynth.volume.value = -5;
+            expSynth.triggerAttackRelease('0.8');
+            
+            const bassSynth = new Tone.MembraneSynth().toDestination();
+            bassSynth.volume.value = -8;
+            bassSynth.triggerAttackRelease('C1', '0.5');
+            
+            setTimeout(() => {
+                expSynth.dispose();
+                bassSynth.dispose();
+            }, 1000);
+        }
+
+        // Initialize Tone.js on first interaction
+        document.addEventListener('click', async () => {
+            await Tone.start();
+        }, { once: true });
+    </script>
+</body>
+</html>
